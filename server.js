@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./data/assets.js";
 import { connectDB } from "./config/db.js";
+import authRouter from "./routes/authRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -13,7 +14,7 @@ app.use(express.json());
 app.use(errorHandler)
 
 connectDB(); // Connect to MongoDB
-
+app.use("/api/auth", authRouter);
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
 });
