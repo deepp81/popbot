@@ -1,15 +1,18 @@
 import { User } from "../models/User.js";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 //register user
 export async function signup(req, res) {
-  const { username, email, password } = req.body;
+  const { name, email, password } = req.body;
   if (await User.findOne({ email })) {
-    return res.status(400).json({ message: "User already exists" });
+    return res.status(409).json({ error: "User already exists" });
+  }
+  if(!password || !email || !username){
+    return res.status(409).json({ error: "All fields are required" });
   }
   const passwordHash = await bcrypt.hash(password, 10);
-  const user = User.create({ username, email, passwordHash });
+  const user = await User.create({ name, email, passwordHash });
 
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
     expiresIn: "7d",
@@ -25,7 +28,7 @@ export async function signup(req, res) {
   res.json({
     user: {
       id: user._id,
-      username: user.username,
+      name: user.name,
       email: user.email,
       createdAt: user.createdAt,
     },
@@ -38,7 +41,7 @@ export async function login(req, res) {
   const user = await User.findOne({ email });
 
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-    return res.status(400).json({ message: "Invalid email or password" });
+    return res.status(400).json({ error: "Invalid email or password" });
   }
 
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
@@ -50,16 +53,14 @@ export async function login(req, res) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
   });
   res.json({
     user: {
       id: user._id,
-      username: user.username,
+      name: user.name,
       email: user.email,
       createdAt: user.createdAt,
-    },
-    token,
+    }
   });
 }
 

@@ -5,13 +5,13 @@ import {
   logout,
   getProfile,
 } from "../controllers/authController.js";
-import { requireAuth } from "../middlewares/auth";
+import { requireAuth } from "../middlewares/auth.js";
 
 const authRouter = Router();
 
 authRouter.post("/signup", signup);
 authRouter.post("/login", login);
-authRouter.post("/logout", requireAuth, logout);
-authRouter.get("/profile", getProfile);
+authRouter.post("/logout", logout);
+authRouter.get("/profile", requireAuth, getProfile);
 
 export default authRouter;
