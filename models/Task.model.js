@@ -20,7 +20,7 @@ const executionLogSchema = new mongoose.Schema(
       maxLength: 1000,
     },
     details: {
-      type: string,
+      type: String,
       default: "",
       maxLength: 4000,
     },
@@ -127,7 +127,7 @@ const taskSchema = new mongoose.Schema(
       default: null,
     },
     durations: {
-      type: number,
+      type: Number,
       default: 0,
     },
   },

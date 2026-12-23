@@ -8,7 +8,7 @@ export async function signup(req, res) {
   if (await User.findOne({ email })) {
     return res.status(409).json({ error: "User already exists" });
   }
-  if(!password || !email || !username){
+  if(!password || !email || !name) {
     return res.status(409).json({ error: "All fields are required" });
   }
   const passwordHash = await bcrypt.hash(password, 10);
@@ -76,6 +76,6 @@ export async function logout(_req, res) {
 
 //get user profile
 export async function getProfile(req, res) {
-  const { _id: id, username, email, createdAt } = req.user;
-  res.json({ user: { id, username, email, createdAt } });
+  const { _id: id, name, email, createdAt } = req.user;
+  res.json({ user: { id, name, email, createdAt } });
 }
