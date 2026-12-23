@@ -1,0 +1,77 @@
+import mongoose from "mongoose";
+
+const toolCallSchema = new mongoose.Schema(
+  {
+    toolname: {
+      type: String,
+      required: true,
+    },
+    summary: {
+      type: String,
+      default: "",
+      maxLength: 1000,
+    },
+  },
+  { _id: false }
+);
+
+const chatMessageSchema = new mongoose.Schema(
+  {
+    role: {
+      type: String,
+      required: true,
+    },
+    content: {
+      type: String,
+      required: true,
+    },
+    toolCalls: {
+      type: [toolCallSchema],
+      default: [],
+    },
+    generatedFiles: {
+      type: [
+        {
+          fileId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "FileRecord",
+            required: true,
+          },
+          name: string,
+          size: number,
+        },
+      ],
+      default: [],
+    },
+    timestamp: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: true }
+);
+
+const chatSessionSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
+    botId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Bot",
+      default: null,
+    },
+    messages: {
+      type: [chatMessageSchema],
+      default: [],
+    },
+  },
+  { timestamps: true }
+);
+
+chatSessionSchema.index({ userId: 1, botId: 1, createdAt: -1 }); // Compound index for userId, botId and createdAt
+
+export const ChatSession = mongoose.model("ChatSession", chatSessionSchema);
