@@ -1,4 +1,5 @@
 import { FileRecord } from "../models/FileRecord.model.js";
+import { deletePrivateFile, readPrivateFile } from "../services/storageService.js";
 
 export async function listFiles(req, res) {
     const filter = { userId: req.user._id };
@@ -9,9 +10,25 @@ export async function listFiles(req, res) {
 }
 
 export async function downloadFile(req, res) {
+    const fileRecord = await FileRecord.findOne({_id: req.param.id, userId: req.user_id});
+    if(!fileRecord) return res.status(404).json({error: "File not found"})
+    
+    const buffer = await readPrivateFile(fileRecord);
+    const inline = req.query?.inline == "1";
+    const downloadName = fileRecord.originalName || `file.${fileRecord.format || "text"}`;
 
+    res.set({
+        "Content-Type": fileRecord.mimeType || "appication/octet-stream",
+        "Content-Length": buffer.length,
+        "Content-Disposition": buildContentDisposition(downloadName, inline),
+        "X-Content-Type-Options": "nosniff",
+    }).send(buffer);
 }
 
 export async function deleteFile(req, res) {
+    const fileRecord = await FileRecord.findOne({_id: req.param.id, userId: req.user_id});
+    if(!fileRecord) res.status(404).json({error: "file not found."});
 
+    await deletePrivateFile(fileRecord);
+    res.json({ok:true});
 }
