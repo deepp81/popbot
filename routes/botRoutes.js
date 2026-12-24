@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import { createBot, getBot, listBots } from '../controllers/botController.js';
+import { createBot, deleteBot, getBot, listBots } from '../controllers/botController.js';
 import { requireAuth } from '../middlewares/auth.js';
 
 const botRouter = Router();

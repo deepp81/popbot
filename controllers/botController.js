@@ -1,4 +1,5 @@
 import { Bot } from "../models/Bot.model.js";
+import { ChatSession } from "../models/ChatSession.model.js";
 
 // List all bots for the authenticated user
 export async function listBots(req, res) {
