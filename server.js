@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { errorHandler } from "./data/assets.js";
 import { connectDB } from "./config/db.js";
 import authRouter from "./routes/authRoutes.js";
+import botRouter from "./routes/botRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -14,10 +15,11 @@ app.use(express.json());
 connectDB(); // Connect to MongoDB
 
 
-app.use("/api/auth", authRouter);
 app.get("/", (req, res) => {
   res.send("Hello from the server!");
 });
+app.use("/api/auth", authRouter);
+app.use("/api/bots", botRouter);
 
 app.use(errorHandler)
 const PORT = process.env.PORT || 5000;
