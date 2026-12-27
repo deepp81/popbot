@@ -126,7 +126,12 @@ export function normalizeSearchResults(results = []) {
     return results.map((r) => ({
         title: r.title || "",
         url: r.url || "",
-        snippet: r.snippet || r.content || r.description || "",
+        snippet:
+            r.snippet ||
+            (Array.isArray(r.excerpts) ? r.excerpts.join(" ") : "") ||
+            r.content ||
+            r.description ||
+            "",
         publishedDate: r.publishedDate || "",
     }));
 }
