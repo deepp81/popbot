@@ -9,6 +9,7 @@ import {
   validateUrl,
 } from "../data/assets.js";
 import {
+  browserNavigate,
   browserExtractText,
   createBrowserSession,
   performBrowserbaseSearch,
@@ -27,7 +28,7 @@ function runBrowserTool(ctx, action, fn) {
             ctx.browserSession = s;
             return s;
           })
-          .catch(() => {
+          .catch((err) => {
             ctx.browserSessionPromise = null;
             throw err;
           });
@@ -40,6 +41,12 @@ function runBrowserTool(ctx, action, fn) {
       });
       return result;
     } catch (err) {
+      if (action === "navigate" && ctx.browserSessionPromise) {
+        const session = await ctx.browserSessionPromise.catch(() => null);
+        await session?.close?.().catch(() => {});
+        ctx.browserSession = null;
+        ctx.browserSessionPromise = null;
+      }
       return { error: err.message || "Browser tool failed." };
     }
   };
@@ -57,7 +64,7 @@ async function executeHttpRequest(args, ctx) {
 
   //validate url
 
-  const targetUrl = URL(validateUrl(args.url));
+  const targetUrl = new URL(validateUrl(args.url));
   if (args.queryParams && typeof args.queryParams == "object") {
     for (const [k, v] of Object.entries(args.queryParams)) {
       if (v !== undefined && k !== null) {
@@ -102,13 +109,13 @@ async function executeHttpRequest(args, ctx) {
 }
 
 export async function executeGenerateReport(
-  { filename, format, context },
+  { filename, format, content },
   ctx,
 ) {
   const { rawFormat, textContent } = formatReportContent(
     filename,
     format,
-    context,
+    content,
   );
 
   const buffer = Buffer.from(textContent, "utf8");
@@ -163,7 +170,11 @@ async function executeGenerateImage({ prompt, filename, aspectRatio }, ctx) {
 
 export function buildBotTools(ctx) {
   const tools = {};
-  const enabled = ctx.bot?.enabledTools || {};
+  const savedSettings = ctx.bot?.enabledTools || ctx.bot?.enableTools || {};
+  const enabled = {
+    ...savedSettings,
+    apiRequests: savedSettings.apiRequests ?? savedSettings.apiRequest,
+  };
 
   if (enabled.webSearch) {
     const curYear = new Date().getFullYear();

@@ -27,6 +27,7 @@ export async function performBrowserbaseSearch({ query, maxResults = 5 }) {
     numResults: maxResults,
     provider: "parallel",
     mode: "advanced",
+    excerpts: true,
   });
 
   return {
@@ -46,7 +47,7 @@ export async function createBrowserSession() {
 
   try {
     browser = await browserbase.launch({
-      apikey,
+      apiKey: apikey,
       ...(projectId ? { projectId } : {}),
       browserSettings: {
         blockAds: true,
@@ -63,10 +64,18 @@ export async function createBrowserSession() {
       liveViewUrl = debug?.debuggerFullscreenUrl || debug?.debuggerUrl || "";
     }
 
-    stagehand = await Stagehand.create(browser);
+    stagehand = await Stagehand.create({ browser });
     page = await stagehand.browser.context.activePage();
   } catch (err) {
     await browser?.close?.().catch(() => {});
+    if (browser?.sessionId) {
+      await bb.sessions
+        .update(browser.sessionId, {
+          ...(projectId ? { projectId } : {}),
+          status: "Request release",
+        })
+        .catch(() => {});
+    }
     throw new Error(`Browserbase cloud session failed: ${err.message}`);
   }
 
@@ -117,7 +126,7 @@ export async function browserNavigate(session, rawUrl) {
 //for Extacting data
 export async function browserExtractText(session) {
   const page = session.page;
-  const data = { title: "", text: "", link: [] };
+  let data = { title: "", text: "", link: [] };
 
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -125,7 +134,7 @@ export async function browserExtractText(session) {
       data = await page.evaluate(() => {
         const title = document.title || "";
         const mainEl =
-          document.querySelector("main, artical, role=[main], #content") ||
+          document.querySelector("main, article, [role=\"main\"], #content") ||
           document.body;
 
         const clone = mainEl ? mainEl.cloneNode(true) : null;
@@ -143,7 +152,7 @@ export async function browserExtractText(session) {
           .trim();
 
         const link = Array.from(document.querySelectorAll("a[href]"))
-          .map(() => ({
+          .map((a) => ({
             text: (a.innerText || "").trim().slice(0, 80),
             href:
               typeof a.href === "string"
@@ -151,7 +160,7 @@ export async function browserExtractText(session) {
                 : a.getAttribute("href") || "",
           }))
           .filter(
-            (l) => l.href.startWith("http://") || l.href.startWith("https://"),
+            (l) => l.href.startsWith("http://") || l.href.startsWith("https://"),
           )
           .slice(0, 20);
 

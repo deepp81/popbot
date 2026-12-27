@@ -11,7 +11,7 @@ export async function listFiles(req, res) {
 }
 
 export async function downloadFile(req, res) {
-    const fileRecord = await FileRecord.findOne({_id: req.param.id, userId: req.user_id});
+    const fileRecord = await FileRecord.findOne({_id: req.params.id, userId: req.user_id});
     if(!fileRecord) return res.status(404).json({error: "File not found"})
     
     const buffer = await readPrivateFile(fileRecord);
@@ -27,7 +27,7 @@ export async function downloadFile(req, res) {
 }
 
 export async function deleteFile(req, res) {
-    const fileRecord = await FileRecord.findOne({_id: req.param.id, userId: req.user_id});
+    const fileRecord = await FileRecord.findOne({_id: req.params.id, userId: req.user_id});
     if(!fileRecord) res.status(404).json({error: "file not found."});
 
     await deletePrivateFile(fileRecord);

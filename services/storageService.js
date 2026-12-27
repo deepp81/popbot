@@ -23,7 +23,7 @@ export async function deletePrivateFile(fileRecord) {
 
 //for save the files
 export async function savePrivateFile({userId, taskId = null, botId = null, originalName, mimeType, format, buffer}){
-    if(!buffer || Buffer.isBuffer(buffer)) throw new Error("A valid buffer is required");
+    if(!Buffer.isBuffer(buffer)) throw new Error("A valid buffer is required");
 
     const {safeName, format : resolvedFormat} = sanitizeFilenameWithExtension(originalName,format || "text");
 
